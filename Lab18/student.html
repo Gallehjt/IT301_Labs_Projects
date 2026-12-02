@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Page</title>
+</head>
+<body>
+    <h1>Student Page</h1>
+    <h2 id="studentName"></h2>
+    <p>Grade: <span id="studentGrade"></span></p>
+    <p id="message" role="status"></p>
+    <button id="signout" type="button">Sign Out</button>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyB6gZ8_MnOje2tETX5gwt2GfNuLTM7VML8",
+            authDomain: "studentdatabase-9374b.firebaseapp.com",
+            projectId: "studentdatabase-9374b",
+            storageBucket: "studentdatabase-9374b.firebasestorage.app",
+            messagingSenderId: "501478177758",
+            appId: "1:501478177758:web:39b0a646967481b98bfb4f",
+            measurementId: "G-FYR5683GJG"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const message = document.getElementById("message");
+
+        auth.onAuthStateChanged(async function(user) {
+            document.getElementById("studentName").textContent = "";
+            document.getElementById("studentGrade").textContent = "";
+            message.textContent = "";
+            if (user === null) {
+                window.location.href = "signin.html";
+                return;
+            }
+                db.collection("users")
+                    .doc(user.uid)
+                    .update({
+                        role: "faculty"
+                    })
+                    .then(() => {
+                        console.log("Role updated!");
+                    })
+                    .catch(error => {
+                        console.log("Access denied:", error.message);
+                    });
+            try {
+                const snapshot = await db.collection("students")
+                                         .doc(user.uid)
+                                         .get();
+
+                if (auth.currentUser?.uid !== user.uid) return;
+                if (snapshot.exists) {
+                    document.getElementById("studentName")
+                        .textContent = snapshot.data().name;
+                    document.getElementById("studentGrade")
+                        .textContent = snapshot.data().grade;
+                } else {
+                    message.textContent = "Student record not found.";
+                    console.log("Student record not found.");
+                }
+            } catch (error) {
+                message.textContent = "Unable to read student record: " + error.message;
+                console.error(error);
+            }
+        });
+
+        document.getElementById("signout").addEventListener("click", async function() {
+            try {
+                await auth.signOut();
+                window.location.href = "signin.html";
+            } catch (error) {
+                message.textContent = "Sign-out failed: " + error.message;
+            }
+        });
+    </script>
+</body>
+</html>

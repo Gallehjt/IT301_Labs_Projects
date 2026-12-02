@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Faculty Page</title>
+</head>
+<body>
+    <h1>Faculty Page</h1>
+    <p id="message" role="status"></p>
+    <button id="signout" type="button">Sign Out</button>
+    <section id="facultyContent" hidden>
+        <h2 id="facultyName"></h2>
+        <h3>Student Grades</h3>
+        <table border="1" cellpadding="8">
+            <thead><tr><th>Name</th><th>Grade</th><th>Action</th></tr></thead>
+            <tbody id="studentList"></tbody>
+        </table>
+    </section>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyB6gZ8_MnOje2tETX5gwt2GfNuLTM7VML8",
+            authDomain: "studentdatabase-9374b.firebaseapp.com",
+            projectId: "studentdatabase-9374b",
+            storageBucket: "studentdatabase-9374b.firebasestorage.app",
+            messagingSenderId: "501478177758",
+            appId: "1:501478177758:web:39b0a646967481b98bfb4f",
+            measurementId: "G-FYR5683GJG"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const message = document.getElementById("message");
+        const studentList = document.getElementById("studentList");
+        const facultyContent = document.getElementById("facultyContent");
+
+        auth.onAuthStateChanged(async function(user) {
+            facultyContent.hidden = true;
+            studentList.textContent = "";
+            if (user === null) {
+                window.location.href = "signin.html";
+                return;
+            }
+
+            try {
+                const profile = await db.collection("users").doc(user.uid).get();
+                if (!profile.exists || profile.data().role !== "faculty") {
+                    message.textContent = "Access denied. Faculty only.";
+                    return;
+                }
+
+                const snapshot = await db.collection("students").get();
+                if (auth.currentUser?.uid !== user.uid) return;
+                document.getElementById("facultyName").textContent = profile.data().name;
+
+                snapshot.forEach(function(doc) {
+                    const student = doc.data();
+                    const row = studentList.insertRow();
+                    row.insertCell().textContent = student.name;
+
+                    const gradeInput = document.createElement("input");
+                    gradeInput.type = "number";
+                    gradeInput.min = "0";
+                    gradeInput.max = "100";
+                    gradeInput.step = "any";
+                    gradeInput.required = true;
+                    gradeInput.value = student.grade;
+                    gradeInput.setAttribute("aria-label", "Grade for " + student.name);
+                    row.insertCell().appendChild(gradeInput);
+
+                    const save = document.createElement("button");
+                    save.type = "button";
+                    save.textContent = "Update Grade";
+                    save.addEventListener("click", async function() {
+                        if (!gradeInput.checkValidity()) {
+                            gradeInput.reportValidity();
+                            return;
+                        }
+                        try {
+                            await db.collection("students").doc(doc.id).update({
+                                grade: Number(gradeInput.value)
+                            });
+                            message.textContent = "Grade updated successfully.";
+                        } catch (error) {
+                            message.textContent = "Update failed: " + error.message;
+                            console.error(error);
+                        }
+                    });
+                    row.insertCell().appendChild(save);
+                });
+                facultyContent.hidden = false;
+                message.textContent = "";
+            } catch (error) {
+                message.textContent = "Access denied or data unavailable: " + error.message;
+                console.error(error);
+            }
+        });
+
+        document.getElementById("signout").addEventListener("click", async function() {
+            try {
+                await auth.signOut();
+                window.location.href = "signin.html";
+            } catch (error) {
+                message.textContent = "Sign-out failed: " + error.message;
+            }
+        });
+    </script>
+</body>
+</html>
