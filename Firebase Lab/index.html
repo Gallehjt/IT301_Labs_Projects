@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StudyTrack helps students organize assignments, deadlines, and progress.">
+  <title>StudyTrack | Student Assignment Tracker</title>
+  <style>
+    :root {
+      --navy: #1d3154;
+      --blue: #4267ca;
+      --blue-light: #edf2ff;
+      --background: #f5f7fc;
+      --surface: #ffffff;
+      --text: #23324a;
+      --muted: #68778e;
+      --border: #dfe5f0;
+      --green: #247b57;
+      --green-light: #e8f7ef;
+      --orange: #9b5d14;
+      --orange-light: #fff2dd;
+      --red: #a33443;
+      --red-light: #fff0f1;
+      --shadow: 0 8px 24px rgba(25, 43, 83, 0.055);
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--background); color: var(--text); font-family: Arial, Helvetica, sans-serif; line-height: 1.5; }
+    .site-header { background: var(--navy); color: white; padding: 24px 20px; }
+    .header-inner { max-width: 1100px; margin: auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon { display: inline-grid; place-items: center; width: 43px; height: 43px; background: #ffffff1c; border: 1px solid #ffffff38; border-radius: 12px; font-size: 24px; }
+    .brand h1 { margin: 0; font-size: 27px; letter-spacing: -.7px; }
+    .brand p { margin: 2px 0 0; color: #d2dcf1; font-size: 13px; }
+    .header-note { color: #e1e8fa; font-size: 14px; }
+    .container { width: min(1100px, calc(100% - 36px)); margin: 32px auto 55px; }
+    .intro { margin-bottom: 24px; }
+    .intro h2 { font-size: 27px; margin: 0 0 6px; color: var(--navy); }
+    .intro p { color: var(--muted); margin: 0; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 26px; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; box-shadow: var(--shadow); }
+    .stat-label { color: var(--muted); font-size: 14px; margin: 0 0 9px; }
+    .stat-value { font-size: 35px; line-height: 1; font-weight: 750; margin: 0; color: var(--navy); }
+    .stat.pending .stat-value { color: var(--orange); }
+    .stat.completed .stat-value { color: var(--green); }
+    .layout { display: grid; grid-template-columns: 360px minmax(0, 1fr); align-items: start; gap: 22px; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 24px; box-shadow: var(--shadow); }
+    .panel h3 { margin: 0 0 5px; font-size: 20px; color: var(--navy); }
+    .panel-description { color: var(--muted); font-size: 14px; margin: 0 0 23px; }
+    .field { margin-bottom: 16px; }
+    label { font-weight: 650; display: block; margin-bottom: 6px; font-size: 14px; }
+    .required { color: var(--red); }
+    input, select, textarea { display: block; width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid #cdd7e6; border-radius: 9px; background: #fff; color: var(--text); font: inherit; font-size: 14px; }
+    input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid #abc2ff; outline-offset: 2px; }
+    textarea { resize: vertical; min-height: 86px; }
+    .hint { margin-top: 5px; display: block; font-size: 12px; color: var(--muted); }
+    .two-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-actions { display: flex; gap: 10px; margin-top: 21px; }
+    button { cursor: pointer; font: inherit; border-radius: 9px; padding: 10px 14px; font-size: 13px; font-weight: 700; border: 1px solid transparent; }
+    .btn-primary { background: var(--blue); color: white; }
+    .btn-primary:hover { background: #3457b5; }
+    .btn-secondary { background: #f4f6fb; color: var(--navy); border-color: var(--border); }
+    .btn-secondary:hover { background: #e9eef8; }
+    .btn-small { padding: 7px 11px; }
+    .btn-danger { background: var(--red-light); color: var(--red); border-color: #f4ccd2; }
+    .btn-danger:hover { background: #ffe0e5; }
+    .feedback { border-radius: 9px; padding: 12px; margin: 15px 0 0; background: var(--blue-light); color: #2e4b97; font-size: 13px; }
+    .records-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 19px; }
+    .records-header h3 { margin-bottom: 0; }
+    .demo-label { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; padding: 5px 8px; color: #66768e; background: #f1f4f8; border-radius: 6px; white-space: nowrap; }
+    .filters { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-bottom: 22px; }
+    .filters label { font-size: 12px; color: var(--muted); }
+    .assignment-list { display: grid; gap: 13px; }
+    .assignment { border: 1px solid var(--border); border-radius: 12px; padding: 17px; }
+    .assignment-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .assignment h4 { color: var(--navy); font-size: 16px; margin: 0 0 5px; }
+    .class-name { color: var(--muted); font-size: 13px; margin: 0; }
+    .badges { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 10px; }
+    .pill { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 100px; padding: 5px 9px; }
+    .pill.pending { background: var(--orange-light); color: var(--orange); }
+    .pill.done { background: var(--green-light); color: var(--green); }
+    .pill.high { background: var(--red-light); color: var(--red); }
+    .pill.medium { background: var(--blue-light); color: #3459ae; }
+    .pill.low { background: #edf1f5; color: #576a80; }
+    .due-date { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+    .notes { margin: 0 0 14px; color: #4f6077; font-size: 13px; }
+    .record-actions { display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid #edf0f5; padding-top: 13px; }
+    .empty-note { font-size: 13px; color: var(--muted); margin: 18px 0 0; }
+    .feedback.success { background: var(--green-light); color: var(--green); }
+    .feedback.error { background: var(--red-light); color: var(--red); }
+    .feedback[hidden] { display: none; }
+    .connection { font-size: 13px; margin: 0 0 18px; padding: 12px 14px; border-radius: 9px; background: var(--orange-light); color: #745014; }
+    .connection.connected { background: var(--green-light); color: var(--green); }
+    .connection.error { background: var(--red-light); color: var(--red); }
+    .assignment.overdue { border-left: 4px solid var(--red); }
+    .overdue-text { color: var(--red); font-weight: 700; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .results-count { font-size: 12px; color: var(--muted); margin: -9px 0 15px; }
+    [hidden] { display: none !important; }
+    .login-panel { max-width: 440px; margin: 48px auto; }
+    .account-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .account-email { overflow-wrap: anywhere; color: var(--muted); font-size: 14px; }
+    footer { margin-top: 30px; text-align: center; color: var(--muted); font-size: 12px; }
+    @media (max-width: 850px) { .layout { grid-template-columns: 1fr; } .filters { grid-template-columns: 1fr 1fr; } .filter-search { grid-column: 1 / -1; } }
+    @media (max-width: 530px) { .header-note { display: none; } .stats { gap: 9px; } .stat { padding: 14px 12px; } .stat-label { font-size: 12px; } .stat-value { font-size: 27px; } .panel { padding: 18px; } .two-fields { grid-template-columns: 1fr; } .intro h2 { font-size: 23px; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">📚</span>
+        <div><h1>StudyTrack</h1><p>Student Assignment Tracker</p></div>
+      </div>
+      <span class="header-note">Stay organized. Stay on track.</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="login-panel" class="panel login-panel" aria-labelledby="login-title">
+      <h3 id="login-title">Sign in to StudyTrack</h3>
+      <p class="panel-description">Use your account to manage your private assignment list.</p>
+      <form id="login-form">
+        <div class="field"><label for="login-email">Email</label><input id="login-email" type="email" autocomplete="username" required></div>
+        <div class="field"><label for="login-password">Password</label><input id="login-password" type="password" autocomplete="current-password" required></div>
+        <button id="login-button" class="btn-primary" type="submit" disabled>Sign In</button>
+      </form>
+      <p id="login-message" class="feedback" role="status">Connecting to Firebase...</p>
+    </section>
+    <div id="dashboard" hidden>
+      <div class="account-bar"><span id="account-email" class="account-email"></span><button id="logout-button" class="btn-secondary" type="button">Sign Out</button></div>
+    <section class="intro" aria-labelledby="welcome-title">
+      <h2 id="welcome-title">My Assignment Dashboard</h2>
+      <p>Keep your classes, deadlines, and assignments organized in one place.</p>
+    </section>
+    <p id="connection-status" class="connection" role="status">Connecting to your assignment data...</p>
+
+    <section class="stats" aria-label="Assignment summary">
+      <div class="stat"><p class="stat-label">Total Assignments</p><p class="stat-value" id="total-count">0</p></div>
+      <div class="stat pending"><p class="stat-label">Pending</p><p class="stat-value" id="pending-count">0</p></div>
+      <div class="stat completed"><p class="stat-label">Completed</p><p class="stat-value" id="completed-count">0</p></div>
+    </section>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="form-title">
+        <h3 id="form-title">Add an Assignment</h3>
+        <p class="panel-description">Enter assignment details below. Fields marked * are required.</p>
+        <!-- JavaScript handles submission, validation, and edit mode. -->
+        <form id="assignment-form" novalidate>
+          <div class="field">
+            <label for="assignment-title">Assignment Title <span class="required">*</span></label>
+            <input id="assignment-title" name="title" type="text" placeholder="e.g., Research Paper" maxlength="100" required>
+          </div>
+          <div class="field">
+            <label for="class-name">Class / Subject <span class="required">*</span></label>
+            <input id="class-name" name="class" type="text" placeholder="e.g., English 101" maxlength="60" required>
+          </div>
+          <div class="field">
+            <label for="due-date">Due Date <span class="required">*</span></label>
+            <input id="due-date" name="dueDate" type="date" required>
+          </div>
+          <div class="two-fields">
+            <div class="field">
+              <label for="priority">Priority <span class="required">*</span></label>
+              <select id="priority" name="priority" required>
+                <option value="">Select priority</option>
+                <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="status">Status <span class="required">*</span></label>
+              <select id="status" name="status" required>
+                <option value="pending" selected>Pending</option><option value="completed">Completed</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="notes">Notes (Optional)</label>
+            <textarea id="notes" name="notes" maxlength="500" placeholder="Add any reminders or details..."></textarea>
+            <span class="hint">Use this area for instructions or useful reminders.</span>
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" type="submit" id="save-button">Add Assignment</button>
+            <button class="btn-secondary" type="reset">Clear Form</button>
+          </div>
+        </form>
+        <p class="feedback" id="feedback" role="status" aria-live="polite" hidden></p>
+      </section>
+
+      <section class="panel" aria-labelledby="list-title">
+        <div class="records-header">
+          <h3 id="list-title">My Assignments</h3>
+          <span class="demo-label" id="mode-label">Loading</span>
+        </div>
+        <div class="filters" aria-label="Assignment search and filters">
+          <div class="filter-search">
+            <label for="search">Search Assignments</label>
+            <input id="search" type="search" placeholder="Search by title or class...">
+          </div>
+          <div>
+            <label for="filter-class">Filter by Class</label>
+            <select id="filter-class"><option value="">All Classes</option></select>
+          </div>
+          <div>
+            <label for="filter-status">Filter by Status</label>
+            <select id="filter-status"><option value="all">All Statuses</option><option value="pending">Pending</option><option value="completed">Completed</option></select>
+          </div>
+        </div>
+        <p class="results-count" id="results-count" aria-live="polite"></p>
+        <div class="assignment-list" id="assignment-list" aria-live="polite"></div>
+        <p class="empty-note" id="empty-note">Loading assignments...</p>
+      </section>
+    </div>
+    </div>
+    <footer>StudyTrack &copy; 2026 | Interactive Assignment Tracker</footer>
+  </main>
+  <script type="module">
+    // StudyTrack: Firebase Authentication + private Firestore assignment storage.
+    // Firebase web app configuration (not an administrator secret).
+    // These are public Firebase web configuration values, NOT private credentials.
+    const firebaseConfig = {
+      apiKey: "AIzaSyCsNeHaGGEiST6cu1WhW-CnU-hDxBQZE_Y",
+      authDomain: "studytrack-f077a.firebaseapp.com",
+      projectId: "studytrack-f077a",
+      storageBucket: "studytrack-f077a.firebasestorage.app",
+      messagingSenderId: "985303545325",
+      appId: "1:985303545325:web:70bf4148fd37d719c4e3e4"
+    };
+    //querySelector() finds an element already written in the HTML using its CSS selector.
+    const form = document.querySelector("#assignment-form");
+    const titleInput = document.querySelector("#assignment-title");
+    const classInput = document.querySelector("#class-name");
+    const dueDateInput = document.querySelector("#due-date");
+    const priorityInput = document.querySelector("#priority");
+    const statusInput = document.querySelector("#status");
+    const notesInput = document.querySelector("#notes");
+    const saveButton = document.querySelector("#save-button");
+    const formHeading = document.querySelector("#form-title");
+    const feedback = document.querySelector("#feedback");
+    const searchInput = document.querySelector("#search");
+    const filterClass = document.querySelector("#filter-class");
+    const filterStatus = document.querySelector("#filter-status");
+    const assignmentList = document.querySelector("#assignment-list");
+    const emptyNote = document.querySelector("#empty-note");
+    const resultsCount = document.querySelector("#results-count");
+    const connectionStatus = document.querySelector("#connection-status");
+    const modeLabel = document.querySelector("#mode-label");
+    // The data used for drawing cards and calculating totals. Null means the form is adding a record, not editing one.
+    let assignments = [];
+    let editingId = null;
+    let database = null;
+    let firestoreMethods = null;
+    let isSaving = false;
+    let auth = null;
+    let authMethods = null;
+    let currentUid = null;
+    let unsubscribe = null;
+    let ready = false;
+    let session = 0;
+    const loginPanel = document.querySelector("#login-panel");
+    const dashboard = document.querySelector("#dashboard");
+    const loginForm = document.querySelector("#login-form");
+    const loginButton = document.querySelector("#login-button");
+    const loginMessage = document.querySelector("#login-message");
+    const logoutButton = document.querySelector("#logout-button");
+    function ownCollection(uid) {
+      return firestoreMethods.collection(database, "users", uid, "assignments");
+    }
+    function ownDocument(uid, id) {
+      return firestoreMethods.doc(database, "users", uid, "assignments", id);
+    }
+    function showLoginMessage(message, error = false) {
+      loginMessage.textContent = message;
+      loginMessage.className = error ? "feedback error" : "feedback";
+      loginMessage.hidden = !message;
+    }
+    function setReady(value) {
+      ready = value;
+      saveButton.disabled = !value || isSaving;
+      for (const button of assignmentList.querySelectorAll("button")) button.disabled = !value;
+    }
+    // Show a message beneath the form. textContent inserts the message as text and the CSS class changes its appearance depending on success or fail
+    function showMessage(message, type = "info") {
+      feedback.textContent = message;
+      feedback.className = type === "info" ? "feedback" : `feedback ${type}`;
+      feedback.hidden = false;
+    }
+
+    function displayConnection(message, type = "demo") {
+      connectionStatus.textContent = message;
+      connectionStatus.className = type === "demo" ? "connection" : `connection ${type}`;
+      modeLabel.textContent = type === "connected" ? "Firestore connected" : type === "error" ? "Connection problem" : "Loading";
+    }
+    //This updates the dashboard. It counts all the assignments, uses filter() to count completed assignments, and subtracts completed assignments from the total to calculate pending assignments
+    function updateSummary() {
+      const completed = assignments.filter(item => item.status === "completed").length;
+      document.querySelector("#total-count").textContent = assignments.length;
+      document.querySelector("#pending-count").textContent = assignments.length - completed;
+      document.querySelector("#completed-count").textContent = completed;
+    }
+// Gets unique class names and sorts them for the dropdown.
+    function updateClassOptions() {
+      const currentValue = filterClass.value;
+      const classes = [];
+      // This goes through each assignment, checks if its class is already in the list, and adds it if it's not. Then it sorts alphabetically.
+      for (const item of assignments) {
+          if (!classes.includes(item.className)) {
+              classes.push(item.className);
+          }
+        }
+      classes.sort();
+      filterClass.replaceChildren(new Option("All Classes", ""));
+      for (const name of classes) filterClass.add(new Option(name, name));
+      filterClass.value = classes.includes(currentValue) ? currentValue : "";
+    }
+
+    // We use textContent rather than innerHTML for student-entered text.
+    function makeElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+    //Creates a button for each card. dataset.action says what the button should do
+    function makeActionButton(label, cssClass, action, id) {
+      const button = makeElement("button", cssClass, label);
+      button.disabled = !ready;
+      button.type = "button";
+      button.dataset.action = action;
+      button.dataset.id = id;
+      return button;
+    }
+
+    function formatDate(dateString) {
+      // Converts date to a local calendar date.
+      const [year, month, day] = dateString.split("-").map(Number);
+      const date = new Date(year, month - 1, day);
+      return date.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+    }
+    //If assignment is past the due date and not completed it's marked as overdue
+    function isOverdue(item) {
+      const today = new Date();
+      const localToday = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+      return item.status === "pending" && item.dueDate < localToday;
+    }
+    //This creates the assignment.
+    function createAssignmentCard(item) {
+      const article = makeElement("article", `assignment${isOverdue(item) ? " overdue" : ""}`);
+      const top = makeElement("div", "assignment-top");
+      const details = makeElement("div");
+      details.append(makeElement("h4", "", item.title), makeElement("p", "class-name", item.className));
+      top.append(details);
+
+      const badges = makeElement("div", "badges");
+      badges.append(
+        makeElement("span", `pill ${item.status === "completed" ? "done" : "pending"}`, item.status === "completed" ? "Completed" : "Pending"),
+        makeElement("span", `pill ${item.priority}`, `${item.priority[0].toUpperCase()}${item.priority.slice(1)} Priority`)
+      );
+
+      const due = makeElement("p", "due-date", `Due: ${formatDate(item.dueDate)}`);
+      if (isOverdue(item)) due.append(makeElement("span", "overdue-text", " · Overdue"));
+      article.append(top, badges, due);
+      if (item.notes) article.append(makeElement("p", "notes", item.notes));
+
+      const actions = makeElement("div", "record-actions");
+      actions.append(
+        makeActionButton("Edit", "btn-secondary btn-small", "edit", item.id),
+        makeActionButton(item.status === "completed" ? "Mark Pending" : "Mark Complete", "btn-secondary btn-small", "toggle", item.id),
+        makeActionButton("Delete", "btn-danger btn-small", "delete", item.id)
+      );
+      article.append(actions);
+      return article;
+    }
+    // filter() keeps matching records and sort() puts the earliest due date first.
+    function renderAssignments() {
+      const queryText = searchInput.value.trim().toLowerCase();
+      const selectedClass = filterClass.value;
+      const selectedStatus = filterStatus.value;
+      const filtered = assignments.filter(item => {
+        const matchesSearch = `${item.title} ${item.className} ${item.notes || ""}`.toLowerCase().includes(queryText);
+        return matchesSearch && (selectedClass === "" || item.className === selectedClass) &&
+          (selectedStatus === "all" || item.status === selectedStatus);
+      });
+      filtered.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+      assignmentList.replaceChildren();
+      for (const item of filtered) assignmentList.append(createAssignmentCard(item));
+      resultsCount.textContent = `Showing ${filtered.length} of ${assignments.length} assignment(s)`;
+      emptyNote.hidden = filtered.length > 0;
+      emptyNote.textContent = assignments.length === 0 ? "No assignments yet. Add your first assignment using the form." : "No assignments match your search or filters.";
+    }
+
+    // Renders info
+    function toFirestoreRecord(item) {
+      return {
+        title: item.title,
+        class: item.className,
+        dueDate: item.dueDate,
+        priority: item.priority,
+        status: item.status,
+        notes: item.notes
+      };
+    }
+
+    function refreshUI() {
+      updateSummary();
+      updateClassOptions();
+      renderAssignments();
+    }
+    //This checks if any important info is missing. If so, it displays an error message and prevents the assignment from being saved.
+    function validateAssignment() {
+      const item = {
+        title: titleInput.value.trim(),
+        className: classInput.value.trim(),
+        dueDate: dueDateInput.value,
+        priority: priorityInput.value,
+        status: statusInput.value,
+        notes: notesInput.value.trim()
+      };
+      if (!item.title || !item.className || !item.dueDate || !item.priority || !item.status) {
+        showMessage("Please complete all required fields before saving.", "error");
+        return null;
+      }
+      const checkDate = new Date(item.dueDate);
+      if (isNaN(checkDate.getTime())) {
+          showMessage("Please enter a valid due date.", "error");
+          return null;
+      }
+      if (item.title.length > 100 || item.className.length > 60 || item.notes.length > 500 ||
+          !["low", "medium", "high"].includes(item.priority) || !["pending", "completed"].includes(item.status)) {
+        showMessage("Please check the length and values of your assignment details.", "error");
+        return null;
+      }
+      return item;
+    }
+    // Return the form from "Edit Assignment" mode to "Add Assignment" mode.
+    function resetEditor() {
+      editingId = null;
+      formHeading.textContent = "Add an Assignment";
+      saveButton.textContent = "Add Assignment";
+      form.reset();
+      feedback.hidden = true;
+    }
+    // This function runs when the user submits the form. It checks the information and saves the assignment. If the user is editing, it updates the existing record.
+    async function saveAssignment(event) {
+      event.preventDefault();
+      if (isSaving || !ready || !currentUid) return;
+      const item = validateAssignment();
+      if (!item) return;
+      const uid = currentUid, activeSession = session, id = editingId;
+      isSaving = true;
+      saveButton.disabled = true;
+      try {
+        if (id !== null) await firestoreMethods.updateDoc(ownDocument(uid, id), toFirestoreRecord(item));
+        else await firestoreMethods.addDoc(ownCollection(uid), toFirestoreRecord(item));
+        if (session !== activeSession) return;
+        resetEditor();
+        showMessage(id !== null ? "Assignment updated successfully!" : "Assignment added successfully!", "success");
+      } catch (error) {
+        console.error("Error saving assignment:", error);
+        if (session === activeSession) showMessage("Unable to save the assignment. Check your Firebase connection and Firestore rules.", "error");
+      } finally {
+        if (session === activeSession) { isSaving = false; saveButton.disabled = !ready; }
+      }
+    }
+    // Puts the selected assignment's values into the form so it can be edited.
+    function editAssignment(item) {
+      editingId = item.id;
+      titleInput.value = item.title;
+      classInput.value = item.className;
+      dueDateInput.value = item.dueDate;
+      priorityInput.value = item.priority;
+      statusInput.value = item.status;
+      notesInput.value = item.notes || "";
+      formHeading.textContent = "Edit Assignment";
+      saveButton.textContent = "Save Changes";
+      feedback.hidden = true;
+      titleInput.focus();
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    // closest() finds the clicked action button; dataset tells us its action/ID. Delete asks for confirmation; toggle switches pending and completed.
+    async function handleRecordAction(event) {
+      if (!ready || !currentUid || isSaving) return;
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const item = assignments.find(record => record.id === button.dataset.id);
+      if (!item) return;
+      const uid = currentUid, activeSession = session;
+      if (button.dataset.action === "edit") { editAssignment(item); return; }
+      if (button.dataset.action === "delete" && !window.confirm(`Delete "${item.title}"?`)) return;
+      button.disabled = true;
+      try {
+        if (button.dataset.action === "delete") {
+          await firestoreMethods.deleteDoc(ownDocument(uid, item.id));
+          if (session !== activeSession) return;
+          if (editingId === item.id) resetEditor();
+          showMessage("Assignment deleted.", "success");
+        } else if (button.dataset.action === "toggle") {
+          const nextStatus = item.status === "pending" ? "completed" : "pending";
+          await firestoreMethods.updateDoc(ownDocument(uid, item.id), {status: nextStatus});
+          if (session === activeSession) showMessage(`Assignment marked as ${nextStatus}.`, "success");
+        }
+      } catch (error) {
+        console.error("Error updating assignment:", error);
+        if (session === activeSession) showMessage("Action failed. Check your Firebase connection and Firestore permissions.", "error");
+      } finally {
+        if (session === activeSession) button.disabled = !ready;
+      }
+    }
+    // Event listeners connect the user's actions to JavaScript functions. "submit" saves the form, "input" searches while typing, and "change" runs filters whenever a dropdown selection changes.
+    form.addEventListener("submit", saveAssignment);
+    form.addEventListener("reset", () => {
+      // The default form reset happens after this event.
+      editingId = null;
+      formHeading.textContent = "Add an Assignment";
+      saveButton.textContent = "Add Assignment";
+      feedback.hidden = true;
+    });
+    assignmentList.addEventListener("click", handleRecordAction);
+    searchInput.addEventListener("input", renderAssignments);
+    filterClass.addEventListener("change", renderAssignments);
+    filterStatus.addEventListener("change", renderAssignments);
+    loginForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!auth || loginButton.disabled) return;
+      loginButton.disabled = true;
+      showLoginMessage("Signing in...");
+      try {
+        await authMethods.signInWithEmailAndPassword(auth, document.querySelector("#login-email").value.trim(), document.querySelector("#login-password").value);
+        loginForm.reset();
+      } catch (error) {
+        console.error("Sign-in failed:", error.code);
+        showLoginMessage("Could not sign in. Check your email and password, internet connection, and Firebase Authentication settings.", true);
+      } finally { loginButton.disabled = false; }
+    });
+    logoutButton.addEventListener("click", async () => {
+      logoutButton.disabled = true;
+      try { await authMethods.signOut(auth); }
+      catch (error) { showMessage("Sign out failed. Please try again.", "error"); }
+      finally { logoutButton.disabled = false; }
+    });
+
+    function handleUser(user) {
+      const activeSession = ++session;
+      if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+      currentUid = user ? user.uid : null;
+      isSaving = false;
+      setReady(false);
+      assignments = [];
+      resetEditor();
+      searchInput.value = "";
+      filterClass.value = "";
+      filterStatus.value = "all";
+      refreshUI();
+      dashboard.hidden = !user;
+      loginPanel.hidden = !!user;
+      document.querySelector("#account-email").textContent = user ? `Signed in as ${user.email || "student"}` : "";
+      if (!user) { showLoginMessage(""); loginButton.disabled = false; return; }
+      displayConnection("Loading your private assignments...");
+      emptyNote.textContent = "Loading assignments...";
+      unsubscribe = firestoreMethods.onSnapshot(ownCollection(user.uid), {includeMetadataChanges: true}, snapshot => {
+        if (session !== activeSession) return;
+        assignments = snapshot.docs.map(record => {
+          const data = record.data();
+          return {id: record.id, title: data.title, className: data.class, dueDate: data.dueDate, priority: data.priority, status: data.status, notes: data.notes || ""};
+        });
+        setReady(!snapshot.metadata.fromCache);
+        refreshUI();
+        if (snapshot.metadata.fromCache) displayConnection("Waiting for Firebase server confirmation. Editing is temporarily disabled.");
+        else if (snapshot.metadata.hasPendingWrites) displayConnection("Saving changes to Firebase...");
+        else displayConnection("Connected to Firebase Firestore. Your private assignments are loaded from the database.", "connected");
+      }, error => {
+        if (session !== activeSession) return;
+        console.error("Firestore listener error:", error);
+        setReady(false);
+        assignments = [];
+        refreshUI();
+        displayConnection("Firestore could not load records. Check your project and security rules.", "error");
+        showMessage("Database read failed. Check the browser console for details.", "error");
+      });
+    }
+
+    async function initializeData() {
+      try {
+        const firebaseApp = await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js");
+        firestoreMethods = await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js");
+        authMethods = await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js");
+        const app = firebaseApp.initializeApp(firebaseConfig);
+        database = firestoreMethods.getFirestore(app);
+        auth = authMethods.getAuth(app);
+        await authMethods.setPersistence(auth, authMethods.browserLocalPersistence);
+        authMethods.onAuthStateChanged(auth, handleUser, error => {
+          console.error("Authentication error:", error);
+          handleUser(null);
+          showLoginMessage("Authentication could not initialize. Refresh and try again.", true);
+        });
+      } catch (error) {
+        console.error("Firebase setup error:", error);
+        showLoginMessage("Unable to connect to Firebase. Check your configuration, browser and internet connection.", true);
+      }
+    }
+    initializeData();
+  </script>
+</body>
+</html>
